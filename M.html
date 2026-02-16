@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🌸</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Parisienne&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 10000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 3s ease;
+            visibility: hidden;
+            background: transparent;
+        }
+
+        #canvas-container.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+        }
+
+        .final-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 20000;
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            opacity: 0;
+            transition: opacity 2s ease;
+            pointer-events: none;
+            padding-top: 20vh;
+        }
+
+        .final-screen.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        .final-message {
+            position: relative;
+            text-align: center;
+            z-index: 21000;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 2rem;
+        }
+
+        .letter {
+            font-size: 4.5rem;
+            font-family: 'Parisienne', cursive;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 0 40px rgba(160, 130, 255, 0.9), 0 0 80px rgba(140, 100, 255, 0.6);
+            letter-spacing: 4px;
+            opacity: 0;
+            transform: translateY(30px) scale(0.8);
+            animation: letterAppear 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+            filter: blur(2px);
+        }
+
+        @keyframes letterAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.8);
+                filter: blur(4px);
+            }
+            50% {
+                filter: blur(1px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .space {
+            width: 0.8rem;
+        }
+
+        .container {
+            background: rgba(12, 12, 12, 0.85);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            border-radius: 36px;
+            padding: 2rem 2rem 1.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            max-width: 480px;
+            width: 92%;
+            position: relative;
+            overflow: hidden;
+            z-index: 20;
+            transition: opacity 2s ease;
+        }
+
+        .particles-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -20px;
+            width: 4px;
+            height: 4px;
+            background: rgba(220, 220, 255, 0.5);
+            border-radius: 50%;
+            filter: blur(2px);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.5; }
+            100% { transform: translateY(-500px) scale(0.3); opacity: 0; }
+        }
+
+        .welcome-screen {
+            text-align: center;
+            transition: opacity 0.5s ease;
+            opacity: 1;
+            padding: 0.5rem 0;
+        }
+
+        .welcome-screen h1 {
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .question {
+            font-size: 2rem;
+            color: #fff;
+            margin: 2rem 0;
+            font-weight: 600;
+            letter-spacing: -1px;
+            line-height: 1.3;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            margin: 2.5rem 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn {
+            padding: 0.9rem 3rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 500;
+            border: none;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-yes {
+            background: #ff69b4;
+            color: #fff;
+            transform-origin: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .btn-yes.grow {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.7);
+        }
+
+        .btn-yes.flash {
+            animation: flash 0.5s ease-out;
+        }
+
+        @keyframes flash {
+            0% { box-shadow: 0 0 0px rgba(255, 255, 255, 0); }
+            20% { box-shadow: 0 0 50px rgba(255, 255, 255, 0.8), 0 0 100px #ff69b4; }
+            40% { box-shadow: 0 0 30px rgba(255, 255, 255, 0.6), 0 0 60px #ff69b4; }
+            60% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.4), 0 0 40px #ff69b4; }
+            80% { box-shadow: 0 0 10px rgba(255, 255, 255, 0.2), 0 0 20px #ff69b4; }
+            100% { box-shadow: 0 0 0px rgba(255, 255, 255, 0); }
+        }
+
+        .btn-no {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: transform 0.2s ease;
+        }
+
+        .btn-no.shake {
+            animation: gentleShake 0.4s ease;
+        }
+
+        @keyframes gentleShake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(8px); }
+            40% { transform: translateX(-6px); }
+            60% { transform: translateX(4px); }
+            80% { transform: translateX(-2px); }
+            100% { transform: translateX(0); }
+        }
+
+        .music-player {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.5s ease, transform 1.5s ease;
+            position: relative;
+            z-index: 30;
+        }
+
+        .music-player.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .spotify-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.5;
+            backdrop-filter: blur(4px);
+        }
+
+        .spotify-logo svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .spotify-logo span {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .spotify-logo .premium {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-left: 6px;
+        }
+
+        .flower-container {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flower {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 10px #ff69b4);
+            animation: spin 8s linear infinite, gentlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { 
+                filter: drop-shadow(0 0 10px #ff69b4);
+                transform: scale(1);
+            }
+            50% { 
+                filter: drop-shadow(0 0 20px #ff69b4) drop-shadow(0 0 30px #ff1493);
+                transform: scale(1.1);
+            }
+        }
+
+        .player-content {
+            display: flex;
+            gap: 1.2rem;
+            align-items: flex-start;
+            margin: 0.5rem 0;
+        }
+
+        .cover-column {
+            flex: 0 0 100px;
+        }
+
+        .cover-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .album-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .info-column {
+            flex: 1;
+            text-align: left;
+        }
+
+        .song-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .artist-name {
+            color: #a0a0a0;
+            font-size: 0.85rem;
+            margin-top: 3px;
+        }
+
+        .progress-container {
+            margin: 0.8rem 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #ff69b4;
+            border-radius: 2px;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        .time-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.65rem;
+        }
+
+        .glass-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            margin: 0.3rem 0 0.8rem;
+        }
+
+        .lyrics-section {
+            margin-top: 0.2rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            height: 260px;
+            overflow: hidden;
+            position: relative;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+        }
+
+        .lyrics-container {
+            width: 100%;
+            padding-top: 110px;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .verse-container {
+            width: 90%;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.6s ease;
+            text-align: center;
+            margin-bottom: 20px;
+            filter: blur(4px);
+            opacity: 0.3;
+            transform: scale(0.9);
+        }
+
+        .verse-container.active {
+            opacity: 1;
+            filter: blur(0);
+            transform: scale(1.1);
+        }
+
+        .verse-original {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .verse-translation {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .dots-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #fff;
+            animation: dotPulse 1.5s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+
+        .invisible-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <div class="final-screen" id="finalScreen">
+        <div class="final-message" id="finalMessage"></div>
+    </div>
+
+    <div class="container" id="container">
+        <div class="particles-container" id="particlesContainer"></div>
+
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>:3</h1>
+            <div class="question" id="questionText">¿Sabías que te amo?</div>
+            <div class="buttons" id="buttons">
+                <button class="btn btn-yes" id="btnSi">SÍ</button>
+                <button class="btn btn-no" id="btnNo">NO</button>
+            </div>
+        </div>
+
+        <div class="music-player" id="musicPlayer">
+            <div class="player-header">
+                <div class="spotify-logo">
+                    <svg viewBox="0 0 24 24" fill="#ffffff">
+                        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.66.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141 4.26-1.26 9.66-.6 13.32 1.56.42.24.539.84.301 1.26zm.12-3.48c-3.84-2.28-10.14-2.52-13.8-1.38-.6.18-1.26-.18-1.44-.72-.18-.6.18-1.26.72-1.44 4.14-1.26 11.1-.96 15.48 1.56.54.3.72 1.02.42 1.56-.3.48-1.02.66-1.5.36z"/>
+                    </svg>
+                    <span>SPOTIFY <span class="premium">PREMIUM</span></span>
+                </div>
+                <div class="flower-container">
+                    <div class="flower">🌸</div>
+                </div>
+            </div>
+
+            <div class="player-content">
+                <div class="cover-column">
+                    <div class="cover-container">
+                        <img src="https://files.catbox.moe/8i2s5j.jpeg" alt="Cover" class="album-cover">
+                    </div>
+                </div>
+                <div class="info-column">
+                    <div class="song-title">M.</div>
+                    <div class="artist-name">Anıl Emre Daldal</div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="time-container">
+                            <span id="currentTime">0:57</span>
+                            <span>1:41</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-line"></div>
+
+            <div class="lyrics-section">
+                <div class="lyrics-container" id="lyricsContainer"></div>
+            </div>
+
+            <audio id="audioPlayer" preload="auto">
+                <source src="https://files.catbox.moe/zz1o3r.oga" type="audio/ogg">
+            </audio>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script id="star-v" type="x-shader/x-vertex">
+        attribute float size;
+        attribute float blinkSpeed;
+        varying vec3 vColor;
+        varying float vBlink;
+        uniform float time;
+        void main() {
+            vColor = color;
+            vBlink = 0.7 + 0.3 * sin(time * blinkSpeed);
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = size * vBlink * (300.0 / -mvPosition.z);
+            gl_Position = projectionMatrix * mvPosition;
+        }
+    </script>
+
+    <script id="star-f" type="x-shader/x-fragment">
+        varying vec3 vColor;
+        varying float vBlink;
+        void main() {
+            float d = distance(gl_PointCoord, vec2(0.5, 0.5));
+            if (d > 0.5) discard;
+            gl_FragColor = vec4(vColor, pow(1.0 - d*2.0, 2.0) * vBlink);
+        }
+    </script>
+
+    <script>
+        let scene, camera, renderer, controls, stars, starMaterial;
+        let galaxyInitialized = false;
+        let zoomActive = false;
+        let rotationActive = false;
+        let orbitRadius = 300; // Radio de órbita para movimiento panorámico
+        let orbitAngle = 0;
+        
+        // Posiciones de cámara para movimiento panorámico
+        const startCameraPos = { y: 60, z: 280 }; // Más lejos aún
+        let currentCameraPos = { ...startCameraPos };
+        
+        const btnSi = document.getElementById('btnSi');
+        const btnNo = document.getElementById('btnNo');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const musicPlayer = document.getElementById('musicPlayer');
+        const finalScreen = document.getElementById('finalScreen');
+        const finalMessage = document.getElementById('finalMessage');
+        const container = document.getElementById('container');
+        const canvasContainer = document.getElementById('canvas-container');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const progressFill = document.getElementById('progressFill');
+        const currentTimeEl = document.getElementById('currentTime');
+        const lyricsContainer = document.getElementById('lyricsContainer');
+        const questionText = document.getElementById('questionText');
+
+        let currentVerseIndex = 0;
+        let growth = 1;
+        let verseContainers = [];
+        let currentQuestionIndex = 0;
+
+        const questions = [
+            "¿Sabías que te amo?",
+            "¿Sabías que eres importante para mí?",
+            "¿Te gusta que te haga este tipo de detalles?"
+        ];
+
+        const verses = [
+            { original: "Tus palabras, tus ojos", translation: "sözlerin gözlerin" },
+            { original: "Tus manos solo para mi", translation: "ellerin yalnız benim için" },
+            { original: "Mis esperanzas, mi sonrisa", translation: "düşlerim gülüşlerim" },
+            { original: "Mis sueños solo para ti", translation: "hayallerim yalnız senin için" },
+            { original: "Cuando no puedo encontrarte", translation: "seni bulamamışken" },
+            { original: "Me pierdo", translation: "ben kayboluyorum" },
+            { original: "Ahora, en el cielo", translation: "şimdi gökyüzünde" },
+            { original: "Yo con tus manos", translation: "kendimi ellerinle" },
+            { original: "Me encuentro bailando", translation: "dans ederken buluyorum" },
+            { original: "Llévame contigo, mi amor", translation: "al beni yanına sevgilim" }
+        ];
+
+        // Función para mostrar "Te amo" letra por letra
+        function showTeAmo() {
+            const text = "Te amo";
+            finalMessage.innerHTML = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                if (text[i] === ' ') {
+                    const space = document.createElement('span');
+                    space.className = 'space';
+                    finalMessage.appendChild(space);
+                } else {
+                    const letter = document.createElement('span');
+                    letter.className = 'letter';
+                    letter.textContent = text[i];
+                    letter.style.animationDelay = `${i * 0.12}s`;
+                    finalMessage.appendChild(letter);
+                }
+            }
+        }
+
+        function initGalaxy() {
+            if (galaxyInitialized) return;
+            
+            while (canvasContainer.firstChild) {
+                canvasContainer.removeChild(canvasContainer.firstChild);
+            }
+            
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 4000);
+            camera.position.set(0, startCameraPos.y, startCameraPos.z);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+            renderer.setClearColor(0x000000, 0);
+            canvasContainer.appendChild(renderer.domElement);
+
+            // Configuración especial para movimiento panorámico
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.02;
+            controls.autoRotate = false; // Nosotros controlaremos el movimiento
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.enableRotate = false;
+            controls.enableTouch = false;
+
+            function createGlowTexture(c1 = 'rgba(200, 180, 255, 0.8)', c2 = 'rgba(140, 100, 255, 0)') {
+                const size = 64;
+                const canvas = document.createElement('canvas');
+                canvas.width = size; canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const grd = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+                grd.addColorStop(0, c1);
+                grd.addColorStop(0.5, c2);
+                grd.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grd; ctx.fillRect(0, 0, size, size);
+                return new THREE.CanvasTexture(canvas);
+            }
+
+            // Agujero negro central
+            const bhGroup = new THREE.Group();
+            const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: createGlowTexture('rgba(200, 180, 255, 0.7)', 'rgba(140, 100, 255, 0)'),
+                blending: THREE.AdditiveBlending, transparent: true, depthWrite: false 
+            }));
+            glowSprite.scale.set(25, 25, 1);
+            bhGroup.add(glowSprite);
+
+            const singularity = new THREE.Mesh(
+                new THREE.SphereGeometry(2.8, 64, 64),
+                new THREE.MeshBasicMaterial({ color: 0x000000 })
+            );
+            bhGroup.add(singularity);
+            scene.add(bhGroup);
+
+            // Estrellas de fondo
+            const backgroundStarsGeo = new THREE.BufferGeometry();
+            const bPos = new Float32Array(80000 * 3);
+            for(let i=0; i<80000*3; i++) bPos[i] = (Math.random()-0.5) * 4000;
+            backgroundStarsGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+            scene.add(new THREE.Points(backgroundStarsGeo, new THREE.PointsMaterial({color: 0xffffff, size: 0.2, transparent: true, opacity: 0.3})));
+
+            // GALAXIA PRINCIPAL - ESPIRAL
+            const starsGeo = new THREE.BufferGeometry();
+            const count = 200000;
+            const pos = new Float32Array(count * 3);
+            const col = new Float32Array(count * 3);
+            const siz = new Float32Array(count);
+            const blk = new Float32Array(count);
+
+            const cViolet = new THREE.Color('#b19cd9');
+            const cWhite = new THREE.Color('#ffffff');
+            const cGrayViolet = new THREE.Color('#a0a0c0');
+
+            for(let i = 0; i < count; i++) {
+                const i3 = i * 3;
+                const r = Math.random() * 65;
+                const armAngle = (i % 3) * (Math.PI * 2 / 3);
+                const angle = r * 0.45 + armAngle;
+                const randomSpread = Math.pow(Math.random(), 1.2) * 0.8 * r;
+                
+                pos[i3] = Math.cos(angle) * r + (Math.random()-0.5) * randomSpread;
+                pos[i3+1] = (Math.random()-0.5) * (Math.random() * 0.35 * r);
+                pos[i3+2] = Math.sin(angle) * r + (Math.random()-0.5) * randomSpread;
+
+                const ratio = r / 65;
+                let mCol;
+                if(ratio < 0.2) mCol = cViolet.clone().lerp(cWhite, ratio*2);
+                else if(ratio < 0.6) mCol = cWhite.clone();
+                else mCol = cWhite.clone().lerp(cGrayViolet, (ratio - 0.6) * 2.5);
+                
+                col[i3] = mCol.r; col[i3+1] = mCol.g; col[i3+2] = mCol.b;
+                siz[i] = Math.random() * 1.5;
+                blk[i] = 1.0 + Math.random() * 4.0;
+            }
+
+            starsGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            starsGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+            starsGeo.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+            starsGeo.setAttribute('blinkSpeed', new THREE.BufferAttribute(blk, 1));
+
+            starMaterial = new THREE.ShaderMaterial({
+                uniforms: { time: { value: 0 } },
+                vertexShader: document.getElementById('star-v').textContent,
+                fragmentShader: document.getElementById('star-f').textContent,
+                transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true
+            });
+            stars = new THREE.Points(starsGeo, starMaterial);
+            scene.add(stars);
+
+            // Nebulosas
+            for(let i=0; i<30; i++) {
+                const nebSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: createGlowTexture('rgba(160, 130, 255, 0.03)', 'rgba(0,0,0,0)'),
+                    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false 
+                }));
+                const dist = 150 + Math.random() * 300;
+                const angle = Math.random() * Math.PI * 2;
+                nebSprite.position.set(Math.cos(angle)*dist, (Math.random()-0.5)*200, Math.sin(angle)*dist);
+                nebSprite.scale.set(150 + Math.random()*150, 150 + Math.random()*150, 1);
+                scene.add(nebSprite);
+            }
+
+            // Animación con movimiento panorámico lento
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                if (!canvasContainer.classList.contains('visible')) {
+                    return;
+                }
+                
+                const elapsed = performance.now() * 0.001;
+                if (starMaterial) starMaterial.uniforms.time.value = elapsed;
+                if (stars) stars.rotation.y += 0.0002; // Rotación interna de la galaxia
+                
+                if(zoomActive) {
+                    // Movimiento panorámico: la cámara se mueve en un arco suave
+                    orbitAngle += 0.001; // Incremento muy lento
+                    
+                    // Coordenadas polares para movimiento circular suave
+                    const radius = 200; // Distancia de visualización
+                    const height = 40 + Math.sin(orbitAngle * 0.5) * 10; // Variación de altura
+                    
+                    camera.position.x = Math.sin(orbitAngle) * radius * 0.5; // Movimiento lateral suave
+                    camera.position.y = height;
+                    camera.position.z = Math.cos(orbitAngle) * radius;
+                    
+                    camera.lookAt(0, 0, 0);
+                }
+                
+                if (renderer && scene && camera) renderer.render(scene, camera);
+            }
+
+            animate();
+            galaxyInitialized = true;
+            console.log('Galaxia espiral inicializada');
+        }
+
+        function initVerses() {
+            lyricsContainer.innerHTML = '';
+            verses.forEach((verse, index) => {
+                const verseDiv = document.createElement('div');
+                verseDiv.className = 'verse-container';
+                verseDiv.innerHTML = `<div class="verse-original">${verse.original}</div><div class="verse-translation">${verse.translation}</div>`;
+                lyricsContainer.appendChild(verseDiv);
+                verseContainers.push(verseDiv);
+            });
+            const dotsDiv = document.createElement('div');
+            dotsDiv.className = 'verse-container';
+            dotsDiv.innerHTML = `<div class="dots-container"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+            lyricsContainer.appendChild(dotsDiv);
+            verseContainers.push(dotsDiv);
+        }
+        initVerses();
+
+        // Manejo de preguntas - Reiniciar crecimiento en cada nueva pregunta
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                // Reiniciar crecimiento del botón SÍ para la nueva pregunta
+                growth = 1;
+                btnSi.style.transform = `scale(1)`;
+                btnSi.classList.remove('grow');
+                
+                // Desvanecer actual
+                questionText.style.opacity = '0';
+                document.querySelector('.buttons').style.opacity = '0';
+                
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    questionText.textContent = questions[currentQuestionIndex];
+                    questionText.style.opacity = '1';
+                    document.querySelector('.buttons').style.opacity = '1';
+                }, 300);
+            } else {
+                // Última pregunta, ir al reproductor
+                transitionToPlayer();
+            }
+        }
+
+        btnSi.addEventListener('click', () => {
+            // Efecto de destello
+            btnSi.classList.add('flash');
+            setTimeout(() => {
+                btnSi.classList.remove('flash');
+            }, 500);
+            
+            nextQuestion(); // Solo SÍ avanza
+        });
+
+        btnNo.addEventListener('click', function() {
+            // Efecto de movimiento suave
+            this.classList.add('shake');
+            
+            // Hacer crecer el botón SÍ continuamente
+            growth += 0.15; // Aumenta más para que se note el crecimiento
+            btnSi.style.transform = `scale(${growth})`;
+            btnSi.classList.add('grow');
+            
+            setTimeout(() => {
+                this.classList.remove('shake');
+            }, 400);
+            
+            // NO avanzamos de pregunta, solo crece el botón SÍ
+        });
+
+        function transitionToPlayer() {
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                musicPlayer.classList.add('visible');
+                startMusic();
+            }, 800);
+        }
+
+        function startMusic() {
+            audioPlayer.currentTime = 57;
+            audioPlayer.volume = 0.2;
+            audioPlayer.play();
+            updateProgress();
+            nextVerseCycle();
+        }
+
+        function updateProgress() {
+            setInterval(() => {
+                if(!audioPlayer.paused) {
+                    const elapsed = audioPlayer.currentTime - 55;
+                    progressFill.style.width = `${Math.min((elapsed / 60) * 100, 100)}%`;
+                    const mins = Math.floor(audioPlayer.currentTime / 60);
+                    const secs = Math.floor(audioPlayer.currentTime % 60);
+                    currentTimeEl.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                }
+            }, 100);
+        }
+
+        function nextVerseCycle() {
+            if (currentVerseIndex < verseContainers.length) {
+                verseContainers.forEach(v => v.classList.remove('active'));
+                verseContainers[currentVerseIndex].classList.add('active');
+                lyricsContainer.style.transform = `translateY(-${currentVerseIndex * 100}px)`;
+
+                setTimeout(() => {
+                    currentVerseIndex++;
+                    if (currentVerseIndex < verseContainers.length) nextVerseCycle();
+                    else finishExperience();
+                }, 4300); 
+            }
+        }
+
+        function finishExperience() {
+            setTimeout(() => {
+                container.style.opacity = '0';
+                setTimeout(() => {
+                    initGalaxy();
+                    canvasContainer.classList.add('visible');
+                    zoomActive = true; // Activar movimiento panorámico
+                    
+                    setTimeout(() => {
+                        showTeAmo();
+                        finalScreen.classList.add('visible');
+                    }, 2500); // Más tiempo para apreciar el movimiento
+                    
+                }, 500);
+            }, 1000);
+        }
+
+        window.addEventListener('resize', () => {
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+    </script>
+</body>
+</html>
